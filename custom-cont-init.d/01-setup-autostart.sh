@@ -7,7 +7,7 @@ cat > /config/.config/labwc/autostart <<'EOF'
 #!/bin/bash
 rm -f /config/.config/chromium/Singleton* /config/.config/chromium/Default/Singleton*
 CHROME_CLI="${CHROME_CLI:---remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --remote-allow-origins=*}"
-exec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage --enable-features=UseOzonePlatform --ozone-platform=wayland ${CHROME_CLI}
+exec /usr/bin/chromium --no-sandbox --test-type --disable-dev-shm-usage --enable-features=UseOzonePlatform --ozone-platform=wayland ${CHROME_CLI}
 EOF
 
 # Ensure bookmarks and show_on_all_tabs in chromium config
