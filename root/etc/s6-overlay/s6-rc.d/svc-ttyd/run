@@ -1,2 +1,5 @@
 #!/usr/bin/with-contenv bash
-exec s6-setuidgid coder /usr/local/bin/ttyd -p 7681 -W -t fontSize=16 -t titleFixed="Coding Terminal" /bin/bash
+if [ -n "$PASSWORD" ]; then
+    AUTH_OPT="-c ${CUSTOM_USER:-coder}:${PASSWORD}"
+fi
+exec s6-setuidgid coder /usr/local/bin/ttyd -p 7681 -W ${AUTH_OPT:-} -t fontSize=16 -t titleFixed="Coding Terminal" /bin/bash

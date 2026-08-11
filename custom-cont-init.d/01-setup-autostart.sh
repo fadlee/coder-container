@@ -29,8 +29,12 @@ if os.path.exists(bm_path):
 children = bm_data.setdefault("roots", {}).setdefault("bookmark_bar", {}).setdefault("children", [])
 urls = {c.get("url") for c in children if isinstance(c, dict)}
 
-if "http://localhost:7681/" not in urls:
-    children.append({"date_added": "13300000000000000", "guid": "ttyd-terminal-bookmark", "id": "100", "name": "Web Terminal", "type": "url", "url": "http://localhost:7681/"})
+user = os.environ.get("CUSTOM_USER", "coder")
+pwd = os.environ.get("PASSWORD", "")
+ttyd_url = f"http://{user}:{pwd}@localhost:7681/" if pwd else "http://localhost:7681/"
+
+if not any(c.get("guid") == "ttyd-terminal-bookmark" for c in children if isinstance(c, dict)):
+    children.append({"date_added": "13300000000000000", "guid": "ttyd-terminal-bookmark", "id": "100", "name": "Web Terminal", "type": "url", "url": ttyd_url})
 if "http://127.0.0.1:9222/json/version" not in urls:
     children.append({"date_added": "13300000000000000", "guid": "cdp-debugging-bookmark", "id": "101", "name": "Chromium CDP", "type": "url", "url": "http://127.0.0.1:9222/json/version"})
 
