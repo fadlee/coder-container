@@ -1,0 +1,7 @@
+config/*
+!config/.gitkeep
+workspace/*
+!workspace/.gitkeep
+*.log
+.env
+.DS_Store

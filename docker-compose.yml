@@ -1,0 +1,35 @@
+services:
+  coding-desktop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: coding-desktop
+
+    restart: unless-stopped
+
+    ports:
+      # noVNC
+      - "6080:6080"
+
+      # Web terminal
+      #- "7681:7681"
+
+      # Chromium CDP
+      #- "9222:9222"
+
+    environment:
+      TZ: Asia/Jakarta
+      DISPLAY: ":99"
+
+    volumes:
+      # Source code
+      - ./workspace:/workspace
+
+      # Chromium profile
+      - ./config:/config
+
+    shm_size: "2gb"
+
+    security_opt:
+      - seccomp=unconfined
