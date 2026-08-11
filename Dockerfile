@@ -1,91 +1,28 @@
-FROM debian:bookworm-slim
+# syntax=docker/dockerfile:1
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV DISPLAY=:99
-ENV TZ=Asia/Jakarta
+FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie
 
-RUN apt-get update && apt-get install -y \
-    chromium \
-    xvfb \
-    openbox \
-    xterm \
-    dbus-x11 \
-    x11vnc \
-    x11-xserver-utils \
-    novnc \
-    websockify \
-    supervisor \
-    curl \
-    wget \
-    git \
-    ca-certificates \
-    unzip \
-    zip \
-    jq \
-    vim \
-    nano \
-    less \
-    procps \
-    htop \
-    iputils-ping \
-    net-tools \
-    dnsutils \
-    python3 \
-    python3-pip \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
+ARG BUILD_DATE
+ARG VERSION
 
-# --------------------------------------------------
-# Node.js
-# --------------------------------------------------
+LABEL build_version="Linuxserver.io Chromium desktop + ttyd ${VERSION} (${BUILD_DATE})"
 
-RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
-    && apt-get update \
-    && apt-get install -y nodejs \
-    && rm -rf /var/lib/apt/lists/*
+ENV TITLE=Chromium \
+    PIXELFLUX_WAYLAND=true \
+    CHROME_CLI="--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --remote-allow-origins=*"
 
-# --------------------------------------------------
-# ttyd - Web terminal
-# --------------------------------------------------
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends chromium chromium-l10n && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 
-RUN wget -O /usr/local/bin/ttyd \
-    https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 \
-    && chmod +x /usr/local/bin/ttyd
+ARG TTYD_VERSION=1.7.7
+RUN curl -fsSL -o /usr/local/bin/ttyd \
+    "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.x86_64" && \
+    chmod 0755 /usr/local/bin/ttyd
 
-# --------------------------------------------------
-# User
-# --------------------------------------------------
+COPY custom-cont-init.d /custom-cont-init.d
+COPY root /
 
-RUN useradd \
-    --create-home \
-    --shell /bin/bash \
-    --uid 1000 \
-    coder
-
-RUN mkdir -p \
-    /workspace \
-    /config \
-    /var/log/supervisor
-
-RUN chown -R coder:coder \
-    /workspace \
-    /config \
-    /home/coder
-
-# --------------------------------------------------
-# Chromium startup
-# --------------------------------------------------
-
-COPY start-chromium.sh /usr/local/bin/start-chromium.sh
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-
-RUN chmod +x \
-    /usr/local/bin/start-chromium.sh \
-    /usr/local/bin/docker-entrypoint.sh
-
-WORKDIR /workspace
-
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
-
+EXPOSE 3000 3001 7681
+VOLUME /config
