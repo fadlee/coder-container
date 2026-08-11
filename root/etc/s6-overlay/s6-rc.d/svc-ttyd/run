@@ -1,2 +1,2 @@
 #!/usr/bin/with-contenv bash
-exec s6-setuidgid abc /usr/local/bin/ttyd -p 7681 -W -t fontSize=16 -t titleFixed="Coding Terminal" /bin/bash
+exec s6-setuidgid coder /usr/local/bin/ttyd -p 7681 -W -t fontSize=16 -t titleFixed="Coding Terminal" /bin/bash

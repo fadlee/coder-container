@@ -11,8 +11,13 @@ ENV TITLE=Chromium \
     PIXELFLUX_WAYLAND=true \
     CHROME_CLI="--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --remote-allow-origins=*"
 
+RUN sed -i '/^dockremap:/d' /etc/passwd /etc/shadow /etc/group 2>/dev/null || true && \
+    usermod -l coder -d /config abc && \
+    groupmod -n coder abc && \
+    find /etc/s6-overlay /defaults -type f -exec sed -i 's/\babc\b/coder/g' {} + 2>/dev/null || true
+
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends chromium chromium-l10n && \
+    apt-get install -y --no-install-recommends chromium chromium-sandbox chromium-l10n && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 

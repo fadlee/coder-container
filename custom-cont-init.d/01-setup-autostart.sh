@@ -52,5 +52,5 @@ with open(pref_path, "w") as f:
     json.dump(pref_data, f, indent=3)
 PY
 
-chown -R abc:abc /config/.config
+chown -R coder:coder /config/.config 2>/dev/null || true
 chmod +x /config/.config/labwc/autostart
